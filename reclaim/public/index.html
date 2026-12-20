@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReClaim – College Lost & Found</title>
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#14231f;--mute:#5d6b66;--line:#dfe5e1;--brand:#0f766e;--brand-ink:#fff;--accent:#d97706;--ok:#15803d;--bad:#b91c1c;--soft:#e6f2ef;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1614;--card:#16211e;--ink:#e8f0ed;--mute:#9bb0a9;--line:#27362f;--brand:#2dd4bf;--brand-ink:#04211c;--accent:#fbbf24;--ok:#4ade80;--bad:#f87171;--soft:#12302b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+header{background:var(--brand);color:var(--brand-ink);padding:18px 16px 22px}
+.wrap{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:22px;letter-spacing:-.2px}
+header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
+.sync{display:inline-block;margin-top:10px;font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:-14px 14px 0;max-width:732px}
+@media(min-width:790px){.stats{margin:-14px auto 0}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11.5px;color:var(--mute)}
+main{max-width:760px;margin:0 auto;padding:18px 14px}
+.view{display:none}.view.on{display:block}
+h2{font-size:18px;margin:6px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.thumb{width:72px;height:72px;border-radius:10px;background:var(--soft);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px}
+.grow{flex:1;min-width:0}
+.title{font-weight:650;font-size:16px;margin:0}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--brand);margin-right:6px}
+.badge.amber{background:#fef3c7;color:#92400e}.badge.green{background:#dcfce7;color:#166534}.badge.grey{background:#e5e7eb;color:#374151}
+@media(prefers-color-scheme:dark){.badge.amber{background:#3b2a07;color:#fbbf24}.badge.green{background:#0f2e1a;color:#4ade80}.badge.grey{background:#27302d;color:#c4d0cb}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:13px;font-weight:600;margin-top:12px}
+label small{font-weight:400;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+button.btn{font:inherit;font-weight:650;border:0;border-radius:10px;padding:11px 16px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.btn.sec{background:var(--soft);color:var(--brand)}
+button.btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button.btn.sm{padding:7px 12px;font-size:13px}
+button.btn:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.note{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 10px;margin:10px 0}
+#preview{max-width:140px;max-height:140px;border-radius:10px;margin-top:8px;display:none}
+.code{font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;background:var(--soft);color:var(--brand);padding:14px;border-radius:12px;margin:10px 0}
+.secret{border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}
+.steps{display:flex;gap:4px;margin-top:10px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--brand)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:190px;background:none;border:0;padding:9px 4px 10px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--brand);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px;max-height:90vh;overflow:auto}
+@media(min-width:560px){.modal{align-items:center}.sheet{border-radius:18px}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13.5px;display:none;z-index:10}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🔎 ReClaim</h1>
+  <p>Found something? Hand it over. Lost something? Get it back.</p>
+  <span class="sync" id="sync">Connecting…</span>
+</div></header>
+<div class="stats" id="stats"></div>
+
+<main>
+  <section class="view on" id="v-home">
+    <h2>Items found on campus</h2>
+    <input id="q" type="search" placeholder="Search: wallet, ID card, bottle…" aria-label="Search found items">
+    <div class="chips" id="cats" style="margin-top:10px"></div>
+    <div id="found-list"></div>
+  </section>
+
+  <section class="view" id="v-report">
+    <h2>I found something</h2>
+    <div class="card">
+      <label>What did you find?<input id="f-title" maxlength="80" placeholder="e.g. Black wallet, Blue water bottle"></label>
+      <div class="two">
+        <label>Category<select id="f-cat"></select></label>
+        <label>Where found?<input id="f-place" maxlength="80" placeholder="e.g. Library, Canteen, Lab 2"></label>
+      </div>
+      <label>Description<textarea id="f-desc" maxlength="300" placeholder="Colour, brand, size…"></textarea></label>
+      <label>Hidden detail <small>(only the coordinator sees this; used to verify the real owner)</small><input id="f-secret" maxlength="200" placeholder="e.g. photo inside wallet, scratch on back"></label>
+      <label>Photo <small>(optional)</small><input id="f-photo" type="file" accept="image/*"></label>
+      <img id="preview" alt="Preview">
+      <div class="two">
+        <label>Your name<input id="f-name" maxlength="60"></label>
+        <label>Your roll no.<input id="f-roll" maxlength="30" placeholder="e.g. 251it005"></label>
+      </div>
+      <div class="note">After submitting you get a handover code. Give the item and the code to the Coordinator desk.</div>
+      <button class="btn" id="f-submit">Submit & get handover code</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-lost">
+    <h2>I lost something</h2>
+    <div class="card">
+      <label>What did you lose?<input id="l-title" maxlength="80" placeholder="e.g. Silver bracelet, Calculator"></label>
+      <div class="two">
+        <label>Category<select id="l-cat"></select></label>
+        <label>Last seen at<input id="l-place" maxlength="80"></label>
+      </div>
+      <label>Description<textarea id="l-desc" maxlength="300"></textarea></label>
+      <div class="two">
+        <label>Your name<input id="l-name" maxlength="60"></label>
+        <label>Roll no.<input id="l-roll" maxlength="30"></label>
+      </div>
+      <label>Phone / email <small>(only the coordinator sees this)</small><input id="l-contact" maxlength="80"></label>
+      <div class="actions"><button class="btn" id="l-submit">Post lost report</button></div>
+    </div>
+    <h2>Lost reports</h2>
+    <div id="lost-list"></div>
+  </section>
+
+  <section class="view" id="v-coord">
+    <div id="gate" class="card">
+      <h2>Coordinator login</h2>
+      <label>PIN<input id="coord-pin" type="password" inputmode="numeric" autocomplete="off"></label>
+      <div class="actions"><button class="btn" id="gate-btn">Unlock</button></div>
+    </div>
+    <div id="panel" style="display:none">
+      <div class="chips" id="ctabs"></div>
+      <div id="coord-list"></div>
+      <div class="actions"><button class="btn sec sm" id="seed">Load sample data</button><button class="btn sec sm" id="lock">Lock</button><button class="btn bad sm" id="clear">Clear all data</button></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="home" class="on"><span>🏠</span>Found items</button>
+  <button data-v="report"><span>📦</span>I found</button>
+  <button data-v="lost"><span>😟</span>I lost</button>
+  <button data-v="coord"><span>🛡️</span>Coordinator</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const CATS=[["🪪","ID / Cards"],["📱","Phone / Electronics"],["📚","Books / Stationery"],["👜","Bag / Wallet"],["🔑","Keys"],["👕","Clothing / Accessories"],["🍶","Bottle / Lunch box"],["📎","Other"]];
+const icon=c=>(CATS.find(x=>x[1]===c)||["📎"])[0];
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";return Math.round(h/24)+" day ago"}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display="none",2800)}
+
+/* ---------- state ---------- */
+let items=[],counts={reported:0},coord=[],tab="home",cat="All",ctab="receive",pin="",unlocked=false;
+try{pin=sessionStorage.getItem("reclaim-pin")||""}catch(e){}
+const keyStore={
+  all(){try{return JSON.parse(localStorage.getItem("reclaim-keys")||"{}")}catch(e){return{}}},
+  set(id,k){try{const m=this.all();m[id]=k;localStorage.setItem("reclaim-keys",JSON.stringify(m))}catch(e){}},
+  get(id){return this.all()[id]}
+};
+
+/* ---------- api ---------- */
+async function api(path,opt={}){
+  const headers={"content-type":"application/json"};
+  if(opt.pin)headers["x-coord-pin"]=opt.pin;
+  const r=await fetch("/api"+path,{method:opt.method||"GET",headers,body:opt.body?JSON.stringify(opt.body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||"Request failed"),{status:r.status});
+  return j;
+}
+function setSync(ok){const s=$("sync");s.textContent=ok?(unlocked?"Live · Coordinator":"Live"):"Offline – retrying";}
+async function load(){
+  try{const j=await api("/items");items=j.items;counts=j.counts;setSync(true)}catch(e){setSync(false)}
+  if(unlocked){
+    try{coord=(await api("/coord",{pin})).items}
+    catch(e){if(e.status===401){unlocked=false;pin="";try{sessionStorage.removeItem("reclaim-pin")}catch(x){}}}
+  }
+  render();
+}
+setInterval(()=>{
+  const a=document.activeElement;
+  if(document.hidden||$("modal").classList.contains("on")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;
+  load();
+},6000);
+
+/* ---------- rendering ---------- */
+function render(){renderStats();renderHome();renderLost();renderCoord()}
+function renderStats(){
+  const f=items.filter(x=>x.type==="found");
+  const d=[[f.filter(x=>x.status==="received"||x.status==="claimed").length,"On shelf"],[counts.reported||0,"Awaiting handover"],[f.filter(x=>x.status==="returned").length,"Returned"],[items.filter(x=>x.type==="lost").length,"Lost reports"]];
+  const s=$("stats");s.textContent="";
+  d.forEach(([n,l])=>{const c=el("div","stat");c.append(el("b","",n),el("span","",l));s.append(c)});
+  setSync($("sync").textContent!=="Offline – retrying");
+}
+function steps(it){const n={reported:1,received:2,claimed:3,returned:4}[it.status]||1;const w=el("div","steps");for(let i=1;i<=4;i++){const x=el("i");if(i<=n)x.className="on";w.append(x)}return w}
+function foundCard(it,mode){
+  const c=el("div","card"),r=el("div","row");
+  let th;
+  if(it.photo){th=el("img","thumb");th.src=it.photo;th.alt=""}else th=el("div","thumb",icon(it.category));
+  const g=el("div","grow");
+  g.append(el("p","title",it.title));
+  const m=el("div","meta");
+  m.append(el("span","badge",it.category));
+  const st={reported:["Awaiting handover","amber"],received:["At coordinator desk","green"],claimed:["Claim under review","amber"],returned:["Returned","grey"]}[it.status]||["","grey"];
+  m.append(el("span","badge "+st[1],st[0]));
+  g.append(m);
+  g.append(el("div","meta","Found at "+it.place+" · "+ago(it.createdAt)+(it.shelf&&it.status!=="reported"?" · Shelf: "+it.shelf:"")));
+  if(it.desc)g.append(el("div","meta",it.desc));
+  r.append(th,g);c.append(r);
+  if(mode==="coord"&&it.secret){const s=el("div","secret");s.append(el("b","","Hidden detail: "),document.createTextNode(it.secret));c.append(s)}
+  c.append(steps(it));
+  return c;
+}
+function renderHome(){
+  const cw=$("cats");cw.textContent="";
+  ["All"].concat(CATS.map(x=>x[1])).forEach(n=>{const b=el("button","chip"+(cat===n?" on":""),n==="All"?"All":icon(n)+" "+n);b.onclick=()=>{cat=n;renderHome()};cw.append(b)});
+  const q=$("q").value.trim().toLowerCase();
+  const list=items.filter(x=>x.type==="found"&&(x.status==="received"||x.status==="claimed")&&(cat==="All"||x.category===cat)&&(!q||((x.title||"")+" "+(x.desc||"")+" "+(x.place||"")).toLowerCase().includes(q)));
+  const w=$("found-list");w.textContent="";
+  if(!list.length){w.append(el("div","empty","No items here yet. Lost something? Post it in the “I lost” tab."));return}
+  list.forEach(it=>{const c=foundCard(it);const a=el("div","actions");
+    if(it.status==="received"){const b=el("button","btn sm","This is mine – claim");b.onclick=()=>claimModal(it);a.append(b)}
+    else a.append(el("span","meta","Someone has already claimed this. The coordinator is verifying."));
+    c.append(a);w.append(c)});
+}
+function matches(l){
+  const words=((l.title||"")+" "+(l.desc||"")).toLowerCase().split(/\W+/).filter(w=>w.length>2);
+  return items.filter(f=>f.type==="found"&&f.status==="received"&&(f.category===l.category||words.some(w=>((f.title||"")+" "+(f.desc||"")).toLowerCase().includes(w))));
+}
+function renderLost(){
+  const w=$("lost-list");w.textContent="";
+  const list=items.filter(x=>x.type==="lost");
+  if(!list.length){w.append(el("div","empty","No lost reports."));return}
+  list.forEach(l=>{
+    const c=el("div","card"),g=el("div","grow");
+    g.append(el("p","title",icon(l.category)+" "+l.title));
+    g.append(el("div","meta","Last seen: "+l.place+" · "+l.name+" · "+ago(l.createdAt)));
+    if(l.desc)g.append(el("div","meta",l.desc));
+    c.append(g);
+    const ms=matches(l);
+    if(ms.length){const n=el("div","note","Possible matches on the shelf:");c.append(n);
+      ms.forEach(f=>{const b=el("button","btn sec sm",icon(f.category)+" "+f.title+" – claim");b.style.margin="4px 6px 0 0";b.onclick=()=>claimModal(f,l);n.append(document.createElement("br"),b)})}
+    const k=keyStore.get(l.id);
+    if(k){const a=el("div","actions"),b=el("button","btn sec sm","Got it back – close");
+      b.onclick=async()=>{try{await api("/items",{method:"POST",body:{action:"resolve",id:l.id,editKey:k}});toast("Marked resolved");load()}catch(e){toast(e.message)}};
+      a.append(b);c.append(a)}
+    w.append(c);
+  });
+}
+function renderCoord(){
+  $("gate").style.display=unlocked?"none":"block";$("panel").style.display=unlocked?"block":"none";
+  if(!unlocked)return;
+  const defs=[["receive","📥 Receive ("+coord.filter(x=>x.status==="reported").length+")"],["claims","🧾 Claims ("+coord.filter(x=>x.status==="claimed").length+")"],["shelf","🗄️ Shelf"],["done","✅ Returned"]];
+  const t=$("ctabs");t.textContent="";
+  defs.forEach(([k,l])=>{const b=el("button","chip"+(ctab===k?" on":""),l);b.onclick=()=>{ctab=k;renderCoord()};t.append(b)});
+  const w=$("coord-list");w.textContent="";
+  const want={receive:"reported",claims:"claimed",shelf:"received",done:"returned"}[ctab];
+  const list=coord.filter(x=>x.status===want);
+  if(!list.length){w.append(el("div","empty","Nothing here."));return}
+  list.forEach(it=>{
+    const c=foundCard(it,"coord");
+    if(ctab==="receive"){
+      c.append(el("div","meta","Handover code: "+it.code+" · Finder: "+it.finderName+" ("+it.finderRoll+")"));
+      const sh=el("input");sh.placeholder="Shelf / locker no. e.g. A-3";sh.setAttribute("aria-label","Shelf");c.append(sh);
+      const a=el("div","actions"),b=el("button","btn sm","Mark received");
+      b.onclick=()=>{if(!sh.value.trim()){toast("Enter shelf location");return}coordPost({action:"receive",id:it.id,shelf:sh.value.trim()},"Item is now public")};
+      a.append(b);c.append(a);
+    }
+    if(ctab==="claims"&&it.claim){
+      const s=el("div","secret");s.append(el("b","","Claimant: "),document.createTextNode(it.claim.name+" ("+it.claim.roll+") · "+(it.claim.contact||"no contact")));
+      s.append(document.createElement("br"),el("b","","Proof given: "),document.createTextNode(it.claim.proof));c.append(s);
+      const a=el("div","actions");
+      const ok=el("button","btn sm","Proof matches – hand over");ok.onclick=()=>coordPost({action:"approve",id:it.id},"Marked returned 🎉");
+      const no=el("button","btn bad sm","Reject");no.onclick=()=>coordPost({action:"reject",id:it.id},"Claim rejected");
+      a.append(ok,no);c.append(a);
+    }
+    if(ctab==="done"&&it.claim)c.append(el("div","meta","Returned to "+it.claim.name+" ("+it.claim.roll+")"));
+    w.append(c);
+  });
+}
+async function coordPost(body,msg){
+  try{await api("/coord",{method:"POST",pin,body});toast(msg);await load()}
+  catch(e){toast(e.message);if(e.status===401){unlocked=false;renderCoord()}}
+}
+
+/* ---------- modal ---------- */
+function openModal(build){const s=$("sheet");s.textContent="";build(s);$("modal").classList.add("on")}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+function field(label,id,tag,ph){const l=el("label","",label);const i=el(tag||"input");i.id=id;if(ph)i.placeholder=ph;l.append(i);return l}
+function claimModal(f,lost){
+  openModal(s=>{
+    s.append(el("h2","","Claim: "+f.title));
+    s.append(el("div","note","Describe something only the owner would know. The coordinator checks it before handing over."));
+    s.append(field("Proof / identifying details","c-proof","textarea","e.g. contents, scratches, wallpaper, name inside"));
+    s.append(field("Your name","c-name"),field("Roll no.","c-roll"),field("Phone / email","c-contact"));
+    if(lost)$("c-name").value=lost.name||"";
+    const a=el("div","actions"),go=el("button","btn","Send claim"),x=el("button","btn sec","Cancel");x.onclick=closeModal;
+    go.onclick=async()=>{
+      const v=id=>$(id).value.trim();
+      if(!v("c-proof")||!v("c-name")||!v("c-roll")){toast("Fill proof, name and roll no.");return}
+      go.disabled=true;
+      try{await api("/claim",{method:"POST",body:{id:f.id,proof:v("c-proof"),name:v("c-name"),roll:v("c-roll"),contact:v("c-contact")}});closeModal();toast("Claim sent. Visit the coordinator desk.")}
+      catch(e){toast(e.message);closeModal()}
+      load();
+    };
+    a.append(go,x);s.append(a);
+  });
+}
+
+/* ---------- forms ---------- */
+[$("f-cat"),$("l-cat")].forEach(s=>CATS.forEach(c=>{const o=el("option","",c[0]+" "+c[1]);o.value=c[1];s.append(o)}));
+let photoData="";
+$("f-photo").addEventListener("change",e=>{
+  const file=e.target.files[0];photoData="";$("preview").style.display="none";if(!file)return;
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,200/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL("image/jpeg",.6);$("preview").src=photoData;$("preview").style.display="block";URL.revokeObjectURL(u)};
+  img.src=u;
+});
+$("f-submit").onclick=async()=>{
+  const v=id=>$(id).value.trim(),btn=$("f-submit");
+  if(!v("f-title")||!v("f-place")||!v("f-name")||!v("f-roll")){toast("Fill item, place, name and roll no.");return}
+  btn.disabled=true;
+  try{
+    const r=await api("/items",{method:"POST",body:{type:"found",title:v("f-title"),category:$("f-cat").value,place:v("f-place"),desc:v("f-desc"),secret:v("f-secret"),photo:photoData,finderName:v("f-name"),finderRoll:v("f-roll")}});
+    ["f-title","f-place","f-desc","f-secret","f-name","f-roll"].forEach(i=>$(i).value="");$("f-photo").value="";photoData="";$("preview").style.display="none";
+    openModal(s=>{s.append(el("h2","","Thank you! 🙌"),el("p","","Take the item to the Coordinator desk and show this code:"),el("div","code",r.code));const b=el("button","btn","Done");b.onclick=closeModal;s.append(b)});
+    load();
+  }catch(e){toast(e.message)}
+  btn.disabled=false;
+};
+$("l-submit").onclick=async()=>{
+  const v=id=>$(id).value.trim(),btn=$("l-submit");
+  if(!v("l-title")||!v("l-name")||!v("l-roll")){toast("Fill item, name and roll no.");return}
+  btn.disabled=true;
+  try{
+    const r=await api("/items",{method:"POST",body:{type:"lost",title:v("l-title"),category:$("l-cat").value,place:v("l-place"),desc:v("l-desc"),name:v("l-name"),roll:v("l-roll"),contact:v("l-contact")}});
+    keyStore.set(r.id,r.editKey);
+    ["l-title","l-place","l-desc"].forEach(i=>$(i).value="");toast("Lost report posted");load();
+  }catch(e){toast(e.message)}
+  btn.disabled=false;
+};
+$("q").addEventListener("input",renderHome);
+
+/* ---------- coordinator ---------- */
+async function unlock(p){
+  try{
+    coord=(await api("/coord",{pin:p})).items;pin=p;unlocked=true;
+    try{sessionStorage.setItem("reclaim-pin",p)}catch(e){}
+    setSync(true);renderCoord();return true;
+  }catch(e){if(e.status===401)toast("Wrong PIN");else toast(e.message);return false}
+}
+$("gate-btn").onclick=async()=>{const p=$("coord-pin").value;if(!p)return;if(await unlock(p))$("coord-pin").value=""};
+$("coord-pin").addEventListener("keydown",e=>{if(e.key==="Enter")$("gate-btn").click()});
+$("lock").onclick=()=>{unlocked=false;pin="";coord=[];try{sessionStorage.removeItem("reclaim-pin")}catch(e){}renderCoord();setSync(true)};
+$("seed").onclick=()=>coordPost({action:"seed"},"Sample data added");
+let clr=0;
+$("clear").onclick=()=>{
+  if(!clr){clr=1;$("clear").textContent="Tap again to delete everything";setTimeout(()=>{clr=0;$("clear").textContent="Clear all data"},4000);return}
+  clr=0;$("clear").textContent="Clear all data";coordPost({action:"clear"},"Cleared");
+};
+
+/* ---------- nav ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.v;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+tab));scrollTo(0,0);
+});
+
+/* ---------- boot ---------- */
+render();
+(async()=>{if(pin)await unlock(pin);await load()})();
+</script>
+</body>
+</html>
